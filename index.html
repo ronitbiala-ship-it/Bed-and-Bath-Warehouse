@@ -1,0 +1,2120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bed & Bath Warehouse Brampton — Luxury Living, Warehouse Prices</title>
+  <meta name="description" content="Premium home essentials and décor at warehouse prices — up to 90% off retail. Located at 35 Coventry Rd, Brampton.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <style>
+    /* ===== CSS VARIABLES ===== */
+    :root {
+      --charcoal: #1a1a2e;
+      --beige: #f5f0eb;
+      --white: #ffffff;
+      --warm-gray: #6b6b6b;
+      --light-gray: #e8e4e0;
+      --gold: #c9a96e;
+      --gold-light: #e0c992;
+      --gold-dark: #a8884a;
+      --text-primary: #1a1a2e;
+      --text-secondary: #6b6b6b;
+      --text-light: #9a9a9a;
+      --bg-primary: #ffffff;
+      --bg-secondary: #f5f0eb;
+      --bg-card: #ffffff;
+      --glass-bg: rgba(255, 255, 255, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.3);
+      --shadow-sm: 0 2px 8px rgba(26, 26, 46, 0.06);
+      --shadow-md: 0 8px 32px rgba(26, 26, 46, 0.1);
+      --shadow-lg: 0 16px 48px rgba(26, 26, 46, 0.12);
+      --shadow-gold: 0 4px 24px rgba(201, 169, 110, 0.25);
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+      --max-width: 1280px;
+      --header-height: 80px;
+      --transition: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      --bounce: 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    }
+
+    [data-theme="dark"] {
+      --charcoal: #f5f0eb;
+      --beige: #1a1a2e;
+      --white: #121212;
+      --warm-gray: #b0b0b0;
+      --light-gray: #2a2a3e;
+      --text-primary: #f5f0eb;
+      --text-secondary: #b0b0b0;
+      --text-light: #7a7a7a;
+      --bg-primary: #121212;
+      --bg-secondary: #1a1a2e;
+      --bg-card: #1e1e32;
+      --glass-bg: rgba(26, 26, 46, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: var(--header-height); }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      transition: background var(--transition), color var(--transition);
+    }
+    img { max-width: 100%; height: auto; display: block; }
+    a { text-decoration: none; color: inherit; }
+    ul { list-style: none; }
+    .container {
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    section { position: relative; }
+    .section-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-weight: 600;
+      line-height: 1.2;
+      margin-bottom: 16px;
+      color: var(--text-primary);
+    }
+    .section-subtitle {
+      font-size: 1.05rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+      line-height: 1.7;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 32px;
+      border-radius: 50px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-primary {
+      background: var(--gold);
+      color: #1a1a2e;
+    }
+    .btn-primary:hover {
+      background: var(--gold-dark);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-gold);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-primary);
+      border: 2px solid var(--gold);
+    }
+    .btn-secondary:hover {
+      background: var(--gold);
+      color: #1a1a2e;
+      transform: translateY(-2px);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--text-primary);
+      border: 1.5px solid var(--light-gray);
+    }
+    .btn-outline:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes scaleIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes pulse-gold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(201, 169, 110, 0.4); }
+      50% { box-shadow: 0 0 0 12px rgba(201, 169, 110, 0); }
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+    .reveal-delay-5 { transition-delay: 0.5s; }
+
+    /* ===== HEADER ===== */
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      height: var(--header-height);
+      transition: all var(--transition);
+    }
+    .header.scrolled {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 100%;
+      max-width: var(--max-width);
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      transition: color var(--transition);
+    }
+    .logo-icon {
+      width: 42px;
+      height: 42px;
+      background: var(--gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1a1a2e;
+      font-size: 1.1rem;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color var(--transition);
+      position: relative;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--gold);
+      transition: width var(--transition);
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-links a:hover::after { width: 100%; }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .nav-icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+    .nav-icon-btn:hover {
+      background: var(--bg-secondary);
+      color: var(--gold);
+    }
+    .theme-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--light-gray);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+    .theme-toggle:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      padding: 4px;
+    }
+    .hamburger span {
+      width: 24px;
+      height: 2px;
+      background: var(--text-primary);
+      border-radius: 2px;
+      transition: all var(--transition);
+    }
+    .hamburger.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
+    .hamburger.active span:nth-child(2) { opacity: 0; }
+    .hamburger.active span:nth-child(3) { transform: rotate(-45deg) translate(5px, -5px); }
+
+    /* ===== MOBILE MENU ===== */
+    .mobile-menu {
+      position: fixed;
+      top: var(--header-height);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      opacity: 0;
+      transform: translateY(-20px);
+      pointer-events: none;
+      transition: all var(--transition);
+      z-index: 999;
+    }
+    .mobile-menu.open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+    .mobile-menu a {
+      font-size: 1.3rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      font-family: 'Playfair Display', serif;
+    }
+    .mobile-menu a:hover { color: var(--gold); }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      background: var(--bg-secondary);
+      overflow: hidden;
+      padding-top: var(--header-height);
+    }
+    .hero-bg-pattern {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(201, 169, 110, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(26, 26, 46, 0.04) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(201, 169, 110, 0.05) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      width: 100%;
+    }
+    .hero-content {
+      padding: 60px 0;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 20px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 50px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--gold);
+      margin-bottom: 28px;
+      animation: fadeInUp 0.8s ease;
+    }
+    .hero-badge i { font-size: 0.7rem; }
+    .hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2.5rem, 5.5vw, 4.2rem);
+      font-weight: 700;
+      line-height: 1.08;
+      margin-bottom: 20px;
+      color: var(--text-primary);
+      animation: fadeInUp 0.8s ease 0.1s both;
+    }
+    .hero h1 em { font-style: italic; color: var(--gold); }
+    .hero p {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 36px;
+      animation: fadeInUp 0.8s ease 0.2s both;
+    }
+    .hero-buttons {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.8s ease 0.3s both;
+    }
+    .hero-stats {
+      display: flex;
+      gap: 40px;
+      margin-top: 48px;
+      padding-top: 32px;
+      border-top: 1px solid var(--light-gray);
+      animation: fadeInUp 0.8s ease 0.4s both;
+    }
+    .hero-stat h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .hero-stat p {
+      font-size: 0.8rem;
+      color: var(--text-light);
+      margin-bottom: 0;
+    }
+    .hero-visual {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 1s ease 0.2s both;
+    }
+    .hero-image-mock {
+      width: 100%;
+      max-width: 560px;
+      aspect-ratio: 4/3;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, var(--beige), var(--light-gray));
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    .hero-image-mock::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        repeating-linear-gradient(90deg, transparent, transparent 40px, rgba(201, 169, 110, 0.06) 40px, rgba(201, 169, 110, 0.06) 41px),
+        repeating-linear-gradient(0deg, transparent, transparent 40px, rgba(201, 169, 110, 0.06) 40px, rgba(201, 169, 110, 0.06) 41px);
+    }
+    .hero-image-content {
+      position: relative;
+      z-index: 2;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      height: 100%;
+    }
+    .hero-image-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 16px 20px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(8px);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-border);
+      animation: float 6s ease-in-out infinite;
+    }
+    .hero-image-item:nth-child(2) { animation-delay: -2s; margin-left: 40px; }
+    .hero-image-item:nth-child(3) { animation-delay: -4s; }
+    .hero-image-item-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1a1a2e;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+    .hero-image-item-text h4 { font-size: 0.9rem; font-weight: 600; }
+    .hero-image-item-text p { font-size: 0.75rem; color: var(--text-light); margin: 0; }
+    .hero-floating-tag {
+      position: absolute;
+      bottom: -20px;
+      right: -20px;
+      padding: 16px 24px;
+      background: var(--gold);
+      color: #1a1a2e;
+      border-radius: var(--radius-md);
+      font-weight: 700;
+      font-size: 1.1rem;
+      box-shadow: var(--shadow-gold);
+      animation: pulse-gold 2s infinite;
+      z-index: 3;
+    }
+
+    /* ===== FEATURES ===== */
+    .features {
+      padding: 100px 0;
+      background: var(--bg-primary);
+    }
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+      margin-top: 48px;
+    }
+    .feature-card {
+      padding: 36px 28px;
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--light-gray);
+      text-align: center;
+      transition: all var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--gold);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+    }
+    .feature-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--gold);
+    }
+    .feature-card:hover::before { transform: scaleX(1); }
+    .feature-card-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: var(--bg-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      font-size: 1.4rem;
+      color: var(--gold);
+      transition: all var(--transition);
+    }
+    .feature-card:hover .feature-card-icon {
+      background: var(--gold);
+      color: #1a1a2e;
+    }
+    .feature-card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .feature-card p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* ===== CATEGORIES ===== */
+    .categories {
+      padding: 100px 0;
+      background: var(--bg-secondary);
+    }
+    .categories-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 48px;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .categories-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+    .category-card {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+      aspect-ratio: 1;
+      background: var(--bg-card);
+      border: 1px solid var(--light-gray);
+      transition: all var(--transition);
+    }
+    .category-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--gold);
+    }
+    .category-card-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, var(--beige), var(--light-gray));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: var(--gold);
+      opacity: 0.7;
+      transition: all var(--transition);
+    }
+    .category-card:hover .category-card-bg {
+      transform: scale(1.05);
+    }
+    .category-card-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(26, 26, 46, 0.7) 0%, transparent 60%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 24px;
+    }
+    .category-card-overlay h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 4px;
+    }
+    .category-card-overlay p {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* ===== FEATURED DEALS ===== */
+    .deals {
+      padding: 100px 0;
+      background: var(--bg-primary);
+    }
+    .deals-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin-top: 48px;
+    }
+    .deal-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--light-gray);
+      transition: all var(--transition);
+      position: relative;
+    }
+    .deal-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--gold);
+    }
+    .deal-badge {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 2;
+      padding: 6px 14px;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .deal-badge.sale { background: #e74c3c; color: white; }
+    .deal-badge.bestseller { background: var(--gold); color: #1a1a2e; }
+    .deal-badge.new { background: #27ae60; color: white; }
+    .deal-wishlist {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      z-index: 2;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--glass-bg);
+      backdrop-filter: blur(8px);
+      border: none;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+    .deal-wishlist:hover { color: #e74c3c; background: rgba(231, 76, 60, 0.1); }
+    .deal-wishlist.active { color: #e74c3c; }
+    .deal-image {
+      width: 100%;
+      aspect-ratio: 1;
+      background: linear-gradient(135deg, var(--beige), var(--light-gray));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: var(--gold);
+      opacity: 0.6;
+      position: relative;
+    }
+    .deal-image .placeholder-icon { position: relative; z-index: 1; }
+    .deal-timer {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--glass-bg);
+      backdrop-filter: blur(8px);
+      padding: 6px 16px;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .deal-timer i { color: #e74c3c; }
+    .deal-info {
+      padding: 20px 24px 24px;
+    }
+    .deal-info h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .deal-rating {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+    .deal-rating i { color: #f1c40f; font-size: 0.8rem; }
+    .deal-rating span { font-size: 0.75rem; color: var(--text-light); margin-left: 4px; }
+    .deal-pricing {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .deal-price-current {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .deal-price-old {
+      font-size: 1rem;
+      color: var(--text-light);
+      text-decoration: line-through;
+    }
+    .deal-price-save {
+      font-size: 0.75rem;
+      color: #e74c3c;
+      font-weight: 700;
+      padding: 3px 10px;
+      background: rgba(231, 76, 60, 0.1);
+      border-radius: 50px;
+    }
+    .deal-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 50px;
+      border: 1.5px solid var(--light-gray);
+      background: transparent;
+      font-family: 'Inter', sans-serif;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all var(--transition);
+      color: var(--text-primary);
+    }
+    .deal-btn:hover {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: #1a1a2e;
+    }
+
+    /* ===== REVIEWS ===== */
+    .reviews {
+      padding: 100px 0;
+      background: var(--bg-secondary);
+    }
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-top: 48px;
+    }
+    .review-card {
+      padding: 32px;
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--light-gray);
+      transition: all var(--transition);
+    }
+    .review-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--gold);
+    }
+    .review-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .review-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1a1a2e;
+      font-weight: 700;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .review-stars { color: #f1c40f; font-size: 0.85rem; margin-bottom: 2px; }
+    .review-name { font-weight: 600; font-size: 0.95rem; }
+    .review-text {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+      font-style: italic;
+    }
+
+    /* ===== ABOUT ===== */
+    .about {
+      padding: 100px 0;
+      background: var(--bg-primary);
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+    }
+    .about-visual {
+      position: relative;
+    }
+    .about-image {
+      width: 100%;
+      aspect-ratio: 4/3;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, var(--beige), var(--light-gray));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      color: var(--gold);
+      opacity: 0.5;
+      position: relative;
+      overflow: hidden;
+    }
+    .about-image::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(45deg, transparent, transparent 30px, rgba(201, 169, 110, 0.04) 30px, rgba(201, 169, 110, 0.04) 31px);
+    }
+    .about-experience {
+      position: absolute;
+      bottom: -24px;
+      right: -24px;
+      padding: 20px 28px;
+      background: var(--gold);
+      color: #1a1a2e;
+      border-radius: var(--radius-md);
+      text-align: center;
+      box-shadow: var(--shadow-gold);
+    }
+    .about-experience h3 { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; }
+    .about-experience p { font-size: 0.8rem; font-weight: 500; }
+    .about-content h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 600;
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+    .about-content p {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-bottom: 20px;
+    }
+    .about-values {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 28px;
+    }
+    .about-value {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-sm);
+    }
+    .about-value i { color: var(--gold); font-size: 0.9rem; }
+    .about-value span { font-size: 0.85rem; font-weight: 500; }
+
+    /* ===== LOCATION ===== */
+    .location {
+      padding: 100px 0;
+      background: var(--bg-secondary);
+    }
+    .location-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+      margin-top: 48px;
+    }
+    .location-map {
+      width: 100%;
+      height: 380px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--light-gray);
+      background: var(--beige);
+    }
+    .location-map #map { width: 100%; height: 100%; }
+    .location-info h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .location-detail {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .location-detail i {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--gold);
+      color: #1a1a2e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      flex-shrink: 0;
+    }
+    .location-detail h4 { font-weight: 600; font-size: 0.9rem; margin-bottom: 2px; }
+    .location-detail p { font-size: 0.85rem; color: var(--text-secondary); }
+    .location-hours {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 20px 0;
+      padding: 20px;
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--light-gray);
+    }
+    .location-hours .day { font-size: 0.85rem; font-weight: 500; }
+    .location-hours .time { font-size: 0.85rem; color: var(--text-secondary); text-align: right; }
+
+    /* ===== GALLERY ===== */
+    .gallery {
+      padding: 100px 0;
+      background: var(--bg-primary);
+    }
+    .gallery-masonry {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-top: 48px;
+    }
+    .gallery-item {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(135deg, var(--beige), var(--light-gray));
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .gallery-item:hover {
+      transform: scale(1.02);
+      box-shadow: var(--shadow-md);
+    }
+    .gallery-item:nth-child(1) { grid-row: span 2; aspect-ratio: auto; min-height: 320px; }
+    .gallery-item:nth-child(2) { aspect-ratio: 1; }
+    .gallery-item:nth-child(3) { aspect-ratio: 1; }
+    .gallery-item:nth-child(4) { grid-column: span 2; aspect-ratio: 2/1; }
+    .gallery-item:nth-child(5) { aspect-ratio: 1; }
+    .gallery-item:nth-child(6) { aspect-ratio: 1; }
+    .gallery-item:nth-child(7) { grid-column: span 2; aspect-ratio: 2/1; }
+    .gallery-item-content {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: var(--gold);
+      opacity: 0.5;
+      position: relative;
+    }
+    .gallery-item-content::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(26, 26, 46, 0.3), transparent);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+    .gallery-item:hover .gallery-item-content::after { opacity: 1; }
+    .gallery-label {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px;
+      color: white;
+      z-index: 2;
+      transform: translateY(10px);
+      opacity: 0;
+      transition: all var(--transition);
+    }
+    .gallery-item:hover .gallery-label {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .gallery-label h4 { font-family: 'Playfair Display', serif; font-size: 1rem; }
+    .gallery-label p { font-size: 0.75rem; opacity: 0.8; }
+
+    /* ===== NEWSLETTER ===== */
+    .newsletter {
+      padding: 80px 0;
+      background: linear-gradient(135deg, var(--charcoal), #2a2a4e);
+      color: white;
+      text-align: center;
+    }
+    .newsletter h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.6rem, 3vw, 2.4rem);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .newsletter p {
+      max-width: 500px;
+      margin: 0 auto 32px;
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.95rem;
+    }
+    .newsletter-form {
+      display: flex;
+      gap: 12px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .newsletter-form input {
+      flex: 1;
+      padding: 16px 24px;
+      border-radius: 50px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      color: white;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border var(--transition);
+    }
+    .newsletter-form input::placeholder { color: rgba(255, 255, 255, 0.5); }
+    .newsletter-form input:focus { border-color: var(--gold); }
+    .newsletter-form button {
+      padding: 16px 28px;
+      border-radius: 50px;
+      background: var(--gold);
+      color: #1a1a2e;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .newsletter-form button:hover { background: var(--gold-light); transform: translateY(-2px); }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      padding: 60px 0 0;
+      background: var(--charcoal);
+      color: rgba(255, 255, 255, 0.8);
+    }
+    [data-theme="dark"] .footer {
+      background: #0a0a1a;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      padding-bottom: 48px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .footer-brand .logo { color: white; margin-bottom: 16px; }
+    .footer-brand p {
+      font-size: 0.85rem;
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.6);
+      max-width: 320px;
+      margin-bottom: 20px;
+    }
+    .footer-social {
+      display: flex;
+      gap: 12px;
+    }
+    .footer-social a {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 1rem;
+      transition: all var(--transition);
+    }
+    .footer-social a:hover {
+      background: var(--gold);
+      color: #1a1a2e;
+    }
+    .footer h4 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1rem;
+      color: white;
+      margin-bottom: 20px;
+    }
+    .footer-links li {
+      margin-bottom: 12px;
+    }
+    .footer-links a {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.6);
+      transition: color var(--transition);
+    }
+    .footer-links a:hover { color: var(--gold); }
+    .footer-google-badge {
+      margin-top: 20px;
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .footer-google-badge i { color: #fbbc04; font-size: 1.5rem; }
+    .footer-google-badge div h5 { font-size: 0.8rem; color: white; }
+    .footer-google-badge div p { font-size: 0.7rem; color: rgba(255, 255, 255, 0.5); }
+    .footer-bottom {
+      padding: 24px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.4);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    /* ===== BACK TO TOP ===== */
+    .back-to-top {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #1a1a2e;
+      border: none;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-gold);
+      opacity: 0;
+      transform: translateY(20px);
+      pointer-events: none;
+      transition: all var(--transition);
+      z-index: 100;
+    }
+    .back-to-top.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+    .back-to-top:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(201, 169, 110, 0.4);
+    }
+
+    /* ===== SEARCH OVERLAY ===== */
+    .search-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 120px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all var(--transition);
+    }
+    .search-overlay.open { opacity: 1; pointer-events: all; }
+    .search-modal {
+      width: 100%;
+      max-width: 600px;
+      padding: 0 24px;
+    }
+    .search-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--bg-card);
+      border-radius: var(--radius-md);
+      padding: 4px 4px 4px 24px;
+      box-shadow: var(--shadow-lg);
+      border: 2px solid transparent;
+      transition: border var(--transition);
+    }
+    .search-input-wrap:focus-within { border-color: var(--gold); }
+    .search-input-wrap input {
+      flex: 1;
+      padding: 20px 0;
+      border: none;
+      background: none;
+      font-family: 'Inter', sans-serif;
+      font-size: 1.1rem;
+      color: var(--text-primary);
+      outline: none;
+    }
+    .search-input-wrap input::placeholder { color: var(--text-light); }
+    .search-close {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      border: none;
+      background: var(--bg-secondary);
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all var(--transition);
+    }
+    .search-close:hover { background: var(--gold); color: #1a1a2e; }
+
+    /* ===== SCROLL INDICATOR ===== */
+    .scroll-indicator {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-light);
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      animation: float 3s ease-in-out infinite;
+    }
+    .scroll-indicator i { font-size: 1.2rem; }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+      .hero-visual { max-width: 500px; margin: 0 auto; }
+      .features-grid { grid-template-columns: repeat(2, 1fr); }
+      .categories-grid { grid-template-columns: repeat(2, 1fr); }
+      .deals-grid { grid-template-columns: repeat(2, 1fr); }
+      .gallery-masonry { grid-template-columns: repeat(2, 1fr); }
+      .gallery-item:nth-child(1) { grid-row: span 1; min-height: 200px; }
+      .gallery-item:nth-child(4) { grid-column: span 1; }
+      .gallery-item:nth-child(7) { grid-column: span 1; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .nav-links, .nav-actions { display: none; }
+      .hamburger { display: flex; }
+      .hero { text-align: center; }
+      .hero p { margin-left: auto; margin-right: auto; }
+      .hero-buttons { justify-content: center; }
+      .hero-stats { justify-content: center; }
+      .features-grid { grid-template-columns: 1fr; }
+      .categories-grid { grid-template-columns: repeat(2, 1fr); }
+      .deals-grid { grid-template-columns: 1fr; }
+      .reviews-grid { grid-template-columns: 1fr; }
+      .about-grid { grid-template-columns: 1fr; }
+      .about-experience { right: 0; bottom: -16px; }
+      .location-grid { grid-template-columns: 1fr; }
+      .location-map { height: 280px; }
+      .gallery-masonry { grid-template-columns: 1fr 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .newsletter-form { flex-direction: column; }
+      .hero-stats { gap: 24px; flex-wrap: wrap; }
+      .about-values { grid-template-columns: 1fr; }
+      .location-hours { grid-template-columns: 1fr 1fr; }
+      .back-to-top { bottom: 20px; right: 20px; }
+    }
+    @media (max-width: 480px) {
+      .categories-grid { grid-template-columns: 1fr 1fr; }
+      .gallery-masonry { grid-template-columns: 1fr; }
+      .gallery-item { aspect-ratio: 1 !important; }
+      .gallery-item:nth-child(4),
+      .gallery-item:nth-child(7) { grid-column: span 1; }
+      .hero-stats { flex-direction: column; align-items: center; gap: 16px; }
+      .hero h1 { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== HEADER ===== -->
+  <header class="header" id="header">
+    <div class="header-inner">
+      <a href="#" class="logo">
+        <span class="logo-icon"><i class="fas fa-crown"></i></span>
+        <span>Bed & Bath Warehouse</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#deals">Deals</a>
+        <a href="#categories">Shop</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#about">About</a>
+        <a href="#location">Visit Us</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="nav-icon-btn" id="searchBtn" aria-label="Search"><i class="fas fa-search"></i></button>
+        <button class="nav-icon-btn" id="wishlistBtn" aria-label="Wishlist"><i class="far fa-heart"></i></button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme"><i class="fas fa-moon"></i></button>
+      </div>
+      <div class="hamburger" id="hamburger">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== MOBILE MENU ===== -->
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#deals" class="mobile-link">Deals</a>
+    <a href="#categories" class="mobile-link">Shop</a>
+    <a href="#reviews" class="mobile-link">Reviews</a>
+    <a href="#about" class="mobile-link">About</a>
+    <a href="#location" class="mobile-link">Visit Us</a>
+    <a href="#" class="btn btn-primary" style="margin-top:12px" onclick="document.getElementById('searchBtn').click()">Search</a>
+  </div>
+
+  <!-- ===== SEARCH OVERLAY ===== -->
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-modal">
+      <div class="search-input-wrap">
+        <input type="text" id="searchInput" placeholder="Search products, categories, deals..." autofocus>
+        <button class="search-close" id="searchClose"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="hero">
+    <div class="hero-bg-pattern"></div>
+    <div class="container" style="width:100%">
+      <div class="hero-grid">
+        <div class="hero-content">
+          <div class="hero-badge">
+            <i class="fas fa-tags"></i> Up to 90% Off Retail
+          </div>
+          <h1>Luxury Living,<br><em>Warehouse Prices</em></h1>
+          <p>Discover unbeatable deals on home essentials, décor, bedding, bath products, and more — all under one roof in Brampton.</p>
+          <div class="hero-buttons">
+            <a href="#deals" class="btn btn-primary"><i class="fas fa-shopping-bag"></i> Shop Deals</a>
+            <a href="#location" class="btn btn-secondary"><i class="fas fa-location-dot"></i> Visit Our Warehouse</a>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat">
+              <h3>90%</h3>
+              <p>Off Retail</p>
+            </div>
+            <div class="hero-stat">
+              <h3>10K+</h3>
+              <p>Happy Shoppers</p>
+            </div>
+            <div class="hero-stat">
+              <h3>Weekly</h3>
+              <p>New Inventory</p>
+            </div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-image-mock">
+            <div class="hero-image-content">
+              <div class="hero-image-item">
+                <div class="hero-image-item-icon"><i class="fas fa-bed"></i></div>
+                <div class="hero-image-item-text">
+                  <h4>Premium Bedding</h4>
+                  <p>Egyptian cotton • From $29.99</p>
+                </div>
+              </div>
+              <div class="hero-image-item">
+                <div class="hero-image-item-icon"><i class="fas fa-bath"></i></div>
+                <div class="hero-image-item-text">
+                  <h4>Luxury Bath Sets</h4>
+                  <p>Plush towels • Up to 80% off</p>
+                </div>
+              </div>
+              <div class="hero-image-item">
+                <div class="hero-image-item-icon"><i class="fas fa-couch"></i></div>
+                <div class="hero-image-item-text">
+                  <h4>Home Décor</h4>
+                  <p>Designer finds • Daily deals</p>
+                </div>
+              </div>
+            </div>
+            <div class="hero-floating-tag">
+              <i class="fas fa-tag"></i> Save Big Today
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <span>Scroll</span>
+      <i class="fas fa-chevron-down"></i>
+    </div>
+  </section>
+
+  <!-- ===== FEATURES ===== -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-label">Why Shop With Us</span>
+        <h2 class="section-title">Unbeatable Value, Premium Quality</h2>
+        <p class="section-subtitle">Experience luxury home essentials without the luxury price tag. Here's why thousands of Brampton shoppers choose us.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card reveal reveal-delay-1">
+          <div class="feature-card-icon"><i class="fas fa-percent"></i></div>
+          <h3>Up to 90% Off Retail</h3>
+          <p>Direct warehouse sourcing means you get designer-quality home goods for a fraction of department store prices.</p>
+        </div>
+        <div class="feature-card reveal reveal-delay-2">
+          <div class="feature-card-icon"><i class="fas fa-rotate"></i></div>
+          <h3>New Inventory Weekly</h3>
+          <p>Fresh shipments arrive every week — there's always something new to discover. Never the same visit twice.</p>
+        </div>
+        <div class="feature-card reveal reveal-delay-3">
+          <div class="feature-card-icon"><i class="fas fa-warehouse"></i></div>
+          <h3>Thousands Under One Roof</h3>
+          <p>From bedding and bath to décor, kitchen, storage, and seasonal — everything you need for your home, all in one place.</p>
+        </div>
+        <div class="feature-card reveal reveal-delay-4">
+          <div class="feature-card-icon"><i class="fas fa-star"></i></div>
+          <h3>Trusted by Local Shoppers</h3>
+          <p>Brampton's go-to destination for value-conscious homeowners who refuse to compromise on style.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CATEGORIES ===== -->
+  <section class="categories" id="categories">
+    <div class="container">
+      <div class="categories-header reveal">
+        <div>
+          <span class="section-label">Shop by Category</span>
+          <h2 class="section-title">Explore Our Collection</h2>
+        </div>
+        <a href="#" class="btn btn-outline">View All <i class="fas fa-arrow-right"></i></a>
+      </div>
+      <div class="categories-grid">
+        <div class="category-card reveal reveal-delay-1">
+          <div class="category-card-bg"><i class="fas fa-bed"></i></div>
+          <div class="category-card-overlay">
+            <h3>Bedding</h3>
+            <p>Sheets, duvets, pillows & more</p>
+          </div>
+        </div>
+        <div class="category-card reveal reveal-delay-2">
+          <div class="category-card-bg"><i class="fas fa-bath"></i></div>
+          <div class="category-card-overlay">
+            <h3>Bath Essentials</h3>
+            <p>Towels, mats, organizers</p>
+          </div>
+        </div>
+        <div class="category-card reveal reveal-delay-3">
+          <div class="category-card-bg"><i class="fas fa-couch"></i></div>
+          <div class="category-card-overlay">
+            <h3>Home Décor</h3>
+            <p>Accents, vases, wall art</p>
+          </div>
+        </div>
+        <div class="category-card reveal reveal-delay-4">
+          <div class="category-card-bg"><i class="fas fa-carpet"></i></div>
+          <div class="category-card-overlay">
+            <h3>Rugs & Mats</h3>
+            <p>Area rugs, runners, doormats</p>
+          </div>
+        </div>
+        <div class="category-card reveal reveal-delay-1">
+          <div class="category-card-bg"><i class="fas fa-utensils"></i></div>
+          <div class="category-card-overlay">
+            <h3>Kitchen & Dining</h3>
+            <p>Cookware, dinnerware, gadgets</p>
+          </div>
+        </div>
+        <div class="category-card reveal reveal-delay-2">
+          <div class="category-card-bg"><i class="fas fa-snowflake"></i></div>
+          <div class="category-card-overlay">
+            <h3>Seasonal Décor</h3>
+            <p>Holiday & seasonal finds</p>
+          </div>
+        </div>
+        <div class="category-card reveal reveal-delay-3">
+          <div class="category-card-bg"><i class="fas fa-spa"></i></div>
+          <div class="category-card-overlay">
+            <h3>Beauty & Fragrances</h3>
+            <p>Candles, soaps, self-care</p>
+          </div>
+        </div>
+        <div class="category-card reveal reveal-delay-4">
+          <div class="category-card-bg"><i class="fas fa-archive"></i></div>
+          <div class="category-card-overlay">
+            <h3>Storage & Organization</h3>
+            <p>Bins, shelves, closet solutions</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURED DEALS ===== -->
+  <section class="deals" id="deals">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-label">Hot Deals</span>
+        <h2 class="section-title">Featured Deals of the Week</h2>
+        <p class="section-subtitle">Limited-time offers — grab these before they're gone!</p>
+      </div>
+      <div class="deals-grid" id="dealsGrid">
+        <!-- Deals injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== REVIEWS ===== -->
+  <section class="reviews" id="reviews">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-label">Testimonials</span>
+        <h2 class="section-title">What Our Customers Say</h2>
+        <p class="section-subtitle">Thousands of happy Brampton shoppers can't be wrong.</p>
+      </div>
+      <div class="reviews-grid">
+        <div class="review-card reveal reveal-delay-1">
+          <div class="review-header">
+            <div class="review-avatar">SM</div>
+            <div>
+              <div class="review-stars">
+                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+              </div>
+              <div class="review-name">Sarah M.</div>
+            </div>
+          </div>
+          <p class="review-text">"Absolutely incredible selection! I decorated my entire living room for under $300. The quality is amazing for the prices — feels like a high-end boutique but costs less than IKEA."</p>
+        </div>
+        <div class="review-card reveal reveal-delay-2">
+          <div class="review-header">
+            <div class="review-avatar">JR</div>
+            <div>
+              <div class="review-stars">
+                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+              </div>
+              <div class="review-name">James R.</div>
+            </div>
+          </div>
+          <p class="review-text">"The staff are incredibly friendly and helpful. Found premium Egyptian cotton sheets for a fraction of what I'd pay at the mall. I come back every week to see what's new!"</p>
+        </div>
+        <div class="review-card reveal reveal-delay-3">
+          <div class="review-header">
+            <div class="review-avatar">LK</div>
+            <div>
+              <div class="review-stars">
+                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+              </div>
+              <div class="review-name">Linda K.</div>
+            </div>
+          </div>
+          <p class="review-text">"I'm an interior designer and I source from here regularly. The rotating inventory means I always find unique pieces for my clients. A hidden gem in Brampton!"</p>
+        </div>
+        <div class="review-card reveal reveal-delay-4">
+          <div class="review-header">
+            <div class="review-avatar">DP</div>
+            <div>
+              <div class="review-stars">
+                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+              </div>
+              <div class="review-name">David P.</div>
+            </div>
+          </div>
+          <p class="review-text">"The seasonal section is incredible — got all my Christmas decorations here for 70% less than retail. Huge warehouse, tons of variety. Brampton needs more places like this!"</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section class="about" id="about">
+    <div class="container">
+      <div class="about-grid">
+        <div class="about-visual reveal">
+          <div class="about-image"><i class="fas fa-warehouse"></i></div>
+          <div class="about-experience">
+            <h3>10K+</h3>
+            <p>Happy Customers</p>
+          </div>
+        </div>
+        <div class="about-content reveal reveal-delay-1">
+          <span class="section-label">Our Story</span>
+          <h2>Brampton's Premier Home Essentials Destination</h2>
+          <p>Bed & Bath Warehouse Brampton is your destination for premium home essentials at warehouse prices. From luxurious bedding and stylish home décor to everyday household products, we bring exceptional value and new deals every week.</p>
+          <p>Our mission is simple: make luxury living accessible to everyone. By sourcing directly from manufacturers and passing the savings to you, we've become Brampton's favourite spot for home shopping.</p>
+          <div class="about-values">
+            <div class="about-value"><i class="fas fa-check-circle"></i> <span>Always up to 90% off retail</span></div>
+            <div class="about-value"><i class="fas fa-check-circle"></i> <span>New products every single week</span></div>
+            <div class="about-value"><i class="fas fa-check-circle"></i> <span>Premium quality guaranteed</span></div>
+            <div class="about-value"><i class="fas fa-check-circle"></i> <span>Proudly local to Brampton</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LOCATION ===== -->
+  <section class="location" id="location">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-label">Visit Us</span>
+        <h2 class="section-title">Come See the Difference</h2>
+        <p class="section-subtitle">Stop by our warehouse — you won't believe the deals until you see them in person.</p>
+      </div>
+      <div class="location-grid">
+        <div class="location-map reveal">
+          <div id="map"></div>
+        </div>
+        <div class="location-info reveal reveal-delay-1">
+          <h3>📍 Bed & Bath Warehouse Brampton</h3>
+          <div class="location-detail">
+            <i class="fas fa-location-dot"></i>
+            <div>
+              <h4>Address</h4>
+              <p>35 Coventry Rd, Brampton, ON L6T 4V7</p>
+            </div>
+          </div>
+          <div class="location-detail">
+            <i class="fas fa-phone"></i>
+            <div>
+              <h4>Phone</h4>
+              <p>(905) 555-0142</p>
+            </div>
+          </div>
+          <div class="location-detail">
+            <i class="fas fa-envelope"></i>
+            <div>
+              <h4>Email</h4>
+              <p>hello@bedandbathbrampton.ca</p>
+            </div>
+          </div>
+          <div class="location-hours">
+            <span class="day">Mon – Fri</span><span class="time">10:00 AM – 8:00 PM</span>
+            <span class="day">Saturday</span><span class="time">9:00 AM – 7:00 PM</span>
+            <span class="day">Sunday</span><span class="time">11:00 AM – 5:00 PM</span>
+            <span class="day">Holidays</span><span class="time">Extended Hours</span>
+          </div>
+          <a href="https://maps.google.com/?q=35+Coventry+Rd+Brampton+ON" target="_blank" class="btn btn-primary" style="margin-top:8px"><i class="fas fa-map-pin"></i> Get Directions</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GALLERY ===== -->
+  <section class="gallery" id="gallery">
+    <div class="container">
+      <div class="reveal">
+        <span class="section-label">Gallery</span>
+        <h2 class="section-title">Explore Our Warehouse</h2>
+        <p class="section-subtitle">Get a glimpse of what awaits you at our Brampton warehouse.</p>
+      </div>
+      <div class="gallery-masonry">
+        <div class="gallery-item reveal reveal-delay-1">
+          <div class="gallery-item-content"><i class="fas fa-bed"></i></div>
+          <div class="gallery-label"><h4>Luxury Bedding Displays</h4><p>Premium sheets, duvets & pillows</p></div>
+        </div>
+        <div class="gallery-item reveal reveal-delay-2">
+          <div class="gallery-item-content"><i class="fas fa-carpet"></i></div>
+          <div class="gallery-label"><h4>Area Rugs Collection</h4><p>Hand-picked designs for every room</p></div>
+        </div>
+        <div class="gallery-item reveal reveal-delay-3">
+          <div class="gallery-item-content"><i class="fas fa-couch"></i></div>
+          <div class="gallery-label"><h4>Home Décor</h4><p>Accents, art & accessories</p></div>
+        </div>
+        <div class="gallery-item reveal reveal-delay-4">
+          <div class="gallery-item-content"><i class="fas fa-utensils"></i></div>
+          <div class="gallery-label"><h4>Kitchen & Dining</h4><p>Everything for the heart of your home</p></div>
+        </div>
+        <div class="gallery-item reveal reveal-delay-1">
+          <div class="gallery-item-content"><i class="fas fa-snowflake"></i></div>
+          <div class="gallery-label"><h4>Seasonal Products</h4><p>Holiday & seasonal must-haves</p></div>
+        </div>
+        <div class="gallery-item reveal reveal-delay-2">
+          <div class="gallery-item-content"><i class="fas fa-warehouse"></i></div>
+          <div class="gallery-label"><h4>Warehouse Interior</h4><p>Shop our massive showroom</p></div>
+        </div>
+        <div class="gallery-item reveal reveal-delay-3">
+          <div class="gallery-item-content"><i class="fas fa-spa"></i></div>
+          <div class="gallery-label"><h4>Beauty & Fragrances</h4><p>Candles, soaps & self-care finds</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NEWSLETTER ===== -->
+  <section class="newsletter reveal">
+    <div class="container">
+      <h2>Get First Access to New Deals</h2>
+      <p>Be the first to know about weekly new arrivals, flash sales, and exclusive in-store events.</p>
+      <form class="newsletter-form" id="newsletterForm">
+        <input type="email" placeholder="Enter your email" required>
+        <button type="submit"><i class="fas fa-paper-plane"></i> Subscribe</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#" class="logo">
+            <span class="logo-icon"><i class="fas fa-crown"></i></span>
+            <span>Bed & Bath Warehouse</span>
+          </a>
+          <p>Premium home essentials at warehouse prices. Brampton's destination for luxury living without the luxury price tag.</p>
+          <div class="footer-social">
+            <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="#" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+            <a href="#" aria-label="Pinterest"><i class="fab fa-pinterest-p"></i></a>
+            <a href="#" aria-label="Google"><i class="fab fa-google"></i></a>
+          </div>
+          <div class="footer-google-badge">
+            <i class="fab fa-google"></i>
+            <div>
+              <h5>Google Rating</h5>
+              <p>★★★★★ 4.8 · 500+ reviews</p>
+            </div>
+          </div>
+        </div>
+        <div>
+          <h4>Quick Links</h4>
+          <ul class="footer-links">
+            <li><a href="#deals">Weekly Deals</a></li>
+            <li><a href="#categories">Shop All</a></li>
+            <li><a href="#about">About Us</a></li>
+            <li><a href="#location">Hours & Location</a></li>
+            <li><a href="#">Contact Us</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Shop</h4>
+          <ul class="footer-links">
+            <li><a href="#">Bedding</a></li>
+            <li><a href="#">Bath</a></li>
+            <li><a href="#">Home Décor</a></li>
+            <li><a href="#">Kitchen</a></li>
+            <li><a href="#">Seasonal</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Customer Care</h4>
+          <ul class="footer-links">
+            <li><a href="#">FAQ</a></li>
+            <li><a href="#">Returns Policy</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Careers</a></li>
+            <li><a href="#">Feedback</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Bed & Bath Warehouse Brampton. All rights reserved.</span>
+        <span>35 Coventry Rd, Brampton, ON</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===== BACK TO TOP ===== -->
+  <button class="back-to-top" id="backToTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+  <!-- ===== LEAFLET ===== -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- ===== JAVASCRIPT ===== -->
+  <script>
+    // ---- Product Data ----
+    const products = [
+      { id: 1, name: 'Egyptian Cotton Sheet Set — King', category: 'Bedding', price: 49.99, original: 189.99, badge: 'sale', badgeText: '-74%', rating: 4.8, reviews: 124, image: 'bed' },
+      { id: 2, name: 'Plush Bamboo Towel Collection — 6pc', category: 'Bath', price: 34.99, original: 119.99, badge: 'bestseller', badgeText: 'Best Seller', rating: 4.9, reviews: 203, image: 'bath' },
+      { id: 3, name: 'Luxury Down Alternative Comforter', category: 'Bedding', price: 59.99, original: 249.99, badge: 'sale', badgeText: '-76%', rating: 4.7, reviews: 89, image: 'bed' },
+      { id: 4, name: 'Handwoven Area Rug — 5x7 ft', category: 'Rugs', price: 79.99, original: 399.99, badge: 'new', badgeText: 'New', rating: 4.6, reviews: 56, image: 'carpet' },
+      { id: 5, name: 'Scented Soy Candle Collection — 3pc', category: 'Décor', price: 24.99, original: 74.99, badge: 'bestseller', badgeText: 'Best Seller', rating: 4.8, reviews: 178, image: 'spa' },
+      { id: 6, name: 'Stainless Steel Cookware Set — 12pc', category: 'Kitchen', price: 89.99, original: 449.99, badge: 'sale', badgeText: '-80%', rating: 4.5, reviews: 92, image: 'utensils' }
+    ];
+
+    // ---- Render Deals ----
+    function renderDeals() {
+      const grid = document.getElementById('dealsGrid');
+      grid.innerHTML = products.map(p => {
+        const stars = '★'.repeat(Math.floor(p.rating)) + (p.rating % 1 >= 0.5 ? '½' : '');
+        const savings = Math.round((1 - p.price / p.original) * 100);
+        return `
+          <div class="deal-card reveal" data-id="${p.id}">
+            <span class="deal-badge ${p.badge}">${p.badgeText}</span>
+            <button class="deal-wishlist" onclick="toggleWishlist(this)" aria-label="Add to wishlist"><i class="far fa-heart"></i></button>
+            <div class="deal-image">
+              <i class="fas fa-${p.image} placeholder-icon"></i>
+              <div class="deal-timer"><i class="fas fa-clock"></i> <span class="countdown" data-hours="47"></span></div>
+            </div>
+            <div class="deal-info">
+              <h3>${p.name}</h3>
+              <div class="deal-rating">
+                ${'<i class="fas fa-star"></i>'.repeat(Math.floor(p.rating))}${p.rating % 1 >= 0.5 ? '<i class="fas fa-star-half-alt"></i>' : ''}
+                <span>${p.rating} (${p.reviews})</span>
+              </div>
+              <div class="deal-pricing">
+                <span class="deal-price-current">$${p.price.toFixed(2)}</span>
+                <span class="deal-price-old">$${p.original.toFixed(2)}</span>
+                <span class="deal-price-save">Save ${savings}%</span>
+              </div>
+              <button class="deal-btn" onclick="handleShop(${p.id})">Quick Shop <i class="fas fa-arrow-right"></i></button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      startCountdowns();
+    }
+
+    // ---- Countdown Timer ----
+    function startCountdowns() {
+      document.querySelectorAll('.countdown').forEach(el => {
+        let hours = parseInt(el.dataset.hours) || 47;
+        let mins = 59;
+        let secs = 59;
+        function tick() {
+          secs--;
+          if (secs < 0) { secs = 59; mins--; }
+          if (mins < 0) { mins = 59; hours--; }
+          if (hours < 0) { el.textContent = 'Expired'; return; }
+          el.textContent = `${hours}h ${String(mins).padStart(2,'0')}m ${String(secs).padStart(2,'0')}s`;
+        }
+        tick();
+        setInterval(tick, 1000);
+      });
+    }
+
+    // ---- Wishlist ----
+    function toggleWishlist(btn) {
+      btn.classList.toggle('active');
+      const icon = btn.querySelector('i');
+      icon.classList.toggle('far');
+      icon.classList.toggle('fas');
+      if (btn.classList.contains('active')) {
+        icon.style.color = '#e74c3c';
+        showToast('Added to wishlist!');
+      } else {
+        icon.style.color = '';
+      }
+    }
+
+    // ---- Toast Notification ----
+    function showToast(msg) {
+      const existing = document.querySelector('.toast-notification');
+      if (existing) existing.remove();
+      const toast = document.createElement('div');
+      toast.className = 'toast-notification';
+      toast.innerHTML = `<i class="fas fa-heart" style="color:#e74c3c"></i> ${msg}`;
+      Object.assign(toast.style, {
+        position: 'fixed', bottom: '90px', left: '50%', transform: 'translateX(-50%)',
+        padding: '14px 28px', background: 'var(--bg-card)', color: 'var(--text-primary)',
+        borderRadius: '12px', boxShadow: '0 8px 32px rgba(0,0,0,0.15)',
+        zIndex: '3000', fontFamily: 'Inter, sans-serif', fontSize: '0.9rem', fontWeight: '500',
+        display: 'flex', alignItems: 'center', gap: '8px',
+        border: '1px solid var(--light-gray)',
+        opacity: '0', transform: 'translateX(-50%) translateY(20px)',
+        transition: 'all 0.4s ease'
+      });
+      document.body.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.style.opacity = '1';
+        toast.style.transform = 'translateX(-50%) translateY(0)';
+      });
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(-50%) translateY(20px)';
+        setTimeout(() => toast.remove(), 400);
+      }, 2500);
+    }
+
+    // ---- Shop Handler ----
+    function handleShop(id) {
+      showToast('🛒 Item added to your cart!');
+    }
+
+    // ---- Scroll Reveal ----
+    function initReveal() {
+      const reveals = document.querySelectorAll('.reveal');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+      reveals.forEach(r => observer.observe(r));
+    }
+
+    // ---- Header Scroll ----
+    function initHeader() {
+      const header = document.getElementById('header');
+      const backToTop = document.getElementById('backToTop');
+      window.addEventListener('scroll', () => {
+        const scrollY = window.scrollY;
+        header.classList.toggle('scrolled', scrollY > 50);
+        backToTop.classList.toggle('visible', scrollY > 500);
+      });
+      backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+    }
+
+    // ---- Dark Mode ----
+    function initTheme() {
+      const toggle = document.getElementById('themeToggle');
+      const icon = toggle.querySelector('i');
+      const saved = localStorage.getItem('theme');
+      if (saved === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        icon.className = 'fas fa-sun';
+      }
+      toggle.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const next = isDark ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        icon.className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        localStorage.setItem('theme', next);
+      });
+    }
+
+    // ---- Mobile Menu ----
+    function initMobileMenu() {
+      const hamburger = document.getElementById('hamburger');
+      const menu = document.getElementById('mobileMenu');
+      const links = menu.querySelectorAll('a');
+      hamburger.addEventListener('click', () => {
+        hamburger.classList.toggle('active');
+        menu.classList.toggle('open');
+        document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+      });
+      links.forEach(link => {
+        link.addEventListener('click', () => {
+          hamburger.classList.remove('active');
+          menu.classList.remove('open');
+          document.body.style.overflow = '';
+        });
+      });
+    }
+
+    // ---- Search ----
+    function initSearch() {
+      const searchBtn = document.getElementById('searchBtn');
+      const overlay = document.getElementById('searchOverlay');
+      const close = document.getElementById('searchClose');
+      const input = document.getElementById('searchInput');
+      searchBtn.addEventListener('click', () => {
+        overlay.classList.add('open');
+        setTimeout(() => input.focus(), 100);
+      });
+      close.addEventListener('click', () => overlay.classList.remove('open'));
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.classList.remove('open');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') overlay.classList.remove('open');
+        if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+          e.preventDefault();
+          overlay.classList.toggle('open');
+          if (overlay.classList.contains('open')) setTimeout(() => input.focus(), 100);
+        }
+      });
+      input.addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase().trim();
+        const cards = document.querySelectorAll('.deal-card');
+        let found = 0;
+        cards.forEach(card => {
+          const name = card.querySelector('h3').textContent.toLowerCase();
+          const match = name.includes(q);
+          card.style.display = match ? '' : 'none';
+          if (match) found++;
+        });
+        if (q.length > 0) {
+          showToast(`🔍 ${found} product${found !== 1 ? 's' : ''} found`);
+        }
+      });
+    }
+
+    // ---- Newsletter ----
+    function initNewsletter() {
+      const form = document.getElementById('newsletterForm');
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = form.querySelector('input');
+        if (input.value) {
+          showToast('✅ You\'re subscribed! Welcome to the club.');
+          input.value = '';
+        }
+      });
+    }
+
+    // ---- Map ----
+    function initMap() {
+      const mapEl = document.getElementById('map');
+      if (!mapEl) return;
+      try {
+        const map = L.map('map', { zoomControl: false }).setView([43.7067, -79.7209], 15);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          attribution: '&copy; OpenStreetMap contributors',
+          maxZoom: 19
+        }).addTo(map);
+        L.marker([43.7067, -79.7209]).addTo(map)
+          .bindPopup('<b>Bed & Bath Warehouse</b><br>35 Coventry Rd, Brampton')
+          .openPopup();
+        L.control.zoom({ position: 'bottomright' }).addTo(map);
+        setTimeout(() => map.invalidateSize(), 300);
+      } catch (e) {
+        mapEl.innerHTML = '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--text-secondary);font-size:0.9rem"><i class="fas fa-map" style="margin-right:8px"></i> 35 Coventry Rd, Brampton, ON</div>';
+      }
+    }
+
+    // ---- Smooth anchor scroll ----
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+        if (href === '#') return;
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    // ---- Init Everything ----
+    document.addEventListener('DOMContentLoaded', () => {
+      renderDeals();
+      initReveal();
+      initHeader();
+      initTheme();
+      initMobileMenu();
+      initSearch();
+      initNewsletter();
+      initMap();
+    });
+  </script>
+</body>
+</html>
